@@ -110,7 +110,7 @@ jobs:
           while gh pr checks "$PR_URL" --json workflow,bucket --jq '.[] | select(.workflow != "Dependabot" and .bucket == "pending")' | grep -q .; do
             sleep 30
           done
-          failed=$(gh pr checks "$PR_URL" --json workflow,bucket --jq '[.[] | select(.workflow != "Dependabot" and .bucket == "fail")] | length' || true)
+          failed=$(gh pr view "$PR_URL" --json statusCheckRollup --jq '[.statusCheckRollup[] | select(.workflowName != "Dependabot" and ((.conclusion // .state) | IN("FAILURE", "ERROR", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE")))] | length')
           [ "$failed" = 0 ]
         env:
           PR_URL: ${{ matrix.pr.url }}
